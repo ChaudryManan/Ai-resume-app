@@ -76,39 +76,177 @@ class _GenerateOfferDialogState extends State<GenerateOfferDialog> {
   );
 
   @override
-  Widget build(BuildContext context) {
-    final offer = _offer;
-    return AlertDialog(
-      title: Row(children: [const Expanded(child: Text('AI job offer')), IconButton(onPressed: _busy ? null : () => Navigator.pop(context, false), icon: const Icon(Icons.close))]),
-      content: SizedBox(width: 520, child: SingleChildScrollView(
-        child: offer == null ? Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text('Candidate: ${widget.candidateName}', style: const TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 4), Text('Email: ${widget.candidateEmail ?? 'Not available'}'),
-          const SizedBox(height: 16),
-          _field(_salary, 'Salary package *', hint: 'e.g. PKR 150,000 per month'),
-          _field(_benefits, 'Benefits', maxLines: 3, hint: 'Medical insurance, paid leave, bonus (comma or new line separated)'),
-          _field(_hours, 'Working hours', hint: 'e.g. Monday–Friday, 9 AM–5 PM'),
-          _field(_joining, 'Expected joining date', hint: 'e.g. 1 December 2026'),
-          _field(_terms, 'Additional terms and conditions', maxLines: 3),
-          const Text('The AI will prepare a draft. Nothing is emailed until you review and approve it.', style: TextStyle(fontSize: 12, color: Colors.black54)),
-        ] : Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          const Chip(avatar: Icon(Icons.edit_note, size: 18), label: Text('Draft — admin review required')),
-          Text('To: ${offer.candidateEmail}', style: const TextStyle(fontSize: 12, color: Colors.black54)),
-          const SizedBox(height: 12),
-          TextField(controller: _subject, decoration: const InputDecoration(labelText: 'Email subject', border: OutlineInputBorder())),
-          const SizedBox(height: 12),
-          TextField(controller: _body, minLines: 8, maxLines: 14, decoration: const InputDecoration(labelText: 'Email body — edit before sending', alignLabelWithHint: true, border: OutlineInputBorder())),
-          const SizedBox(height: 12), const Text('Review and edit the subject and message above. Your edited version is saved with the offer when you approve it.', style: TextStyle(fontSize: 12, color: Colors.black54)),
-        ]),
-      )),
-      actions: [
-        if (offer != null) TextButton(onPressed: _busy ? null : () => setState(() { _offer = null; _error = null; }), child: const Text('Change offer details')),
-        if (offer == null) FilledButton.icon(onPressed: _busy ? null : _generate, icon: _busy ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.auto_awesome), label: Text(_busy ? 'Generating...' : 'Generate draft'))
-        else FilledButton.icon(onPressed: _busy ? null : _approveAndSend, icon: _busy ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.send), label: Text(_busy ? 'Sending...' : 'Approve & send email')),
+ 
+@override
+Widget build(BuildContext context) {
+  final offer = _offer;
+
+  return AlertDialog(
+    title: Row(
+      children: [
+        const Expanded(child: Text('AI job offer')),
+        IconButton(
+          onPressed: _busy
+              ? null
+              : () => Navigator.pop(context, false),
+          icon: const Icon(Icons.close),
+        ),
       ],
-      actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      contentPadding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-    );
-  }
+    ),
+
+    content: SizedBox(
+      width: 520,
+      child: SingleChildScrollView(
+        child: offer == null
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Candidate: ${widget.candidateName}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Email: ${widget.candidateEmail ?? 'Not available'}',
+                  ),
+                  const SizedBox(height: 16),
+
+                  _field(
+                    _salary,
+                    'Salary package *',
+                    hint: 'e.g. PKR 150,000 per month',
+                  ),
+                  _field(
+                    _benefits,
+                    'Benefits',
+                    maxLines: 3,
+                    hint: 'Medical insurance, paid leave, bonus',
+                  ),
+                  _field(
+                    _hours,
+                    'Working hours',
+                    hint: 'e.g. Monday–Friday, 9 AM–5 PM',
+                  ),
+                  _field(
+                    _joining,
+                    'Expected joining date',
+                    hint: 'e.g. 1 December 2026',
+                  ),
+                  _field(
+                    _terms,
+                    'Additional terms and conditions',
+                    maxLines: 3,
+                  ),
+
+                  const Text(
+                    'The AI will prepare a draft. Nothing is emailed until you review and approve it.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.black54,
+                    ),
+                  ),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Chip(
+                    avatar: Icon(Icons.edit_note, size: 18),
+                    label: Text('Draft — admin review required'),
+                  ),
+                  Text(
+                    'To: ${offer.candidateEmail}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Colors.black54,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  TextField(
+                    controller: _subject,
+                    decoration: const InputDecoration(
+                      labelText: 'Email subject',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  TextField(
+                    controller: _body,
+                    minLines: 8,
+                    maxLines: 14,
+                    decoration: const InputDecoration(
+                      labelText: 'Email body — edit before sending',
+                      alignLabelWithHint: true,
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  const Text(
+                    'Review and edit the subject and message above. Your edited version is saved with the offer when you approve it.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.black54,
+                    ),
+                  ),
+                ],
+              ),
+      ),
+    ),
+
+    actions: [
+      if (offer != null)
+        TextButton(
+          onPressed: _busy
+              ? null
+              : () {
+                  setState(() {
+                    _offer = null;
+                    _error = null;
+                  });
+                },
+          child: const Text('Change offer details'),
+        ),
+
+      if (offer == null)
+        FilledButton.icon(
+          onPressed: _busy ? null : _generate,
+          icon: _busy
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.auto_awesome),
+          label: Text(_busy ? 'Generating...' : 'Generate draft'),
+        )
+      else
+        FilledButton.icon(
+          onPressed: _busy ? null : _approveAndSend,
+          icon: _busy
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.send),
+          label: Text(
+            _busy ? 'Sending...' : 'Approve & send email',
+          ),
+        ),
+    ],
+
+    actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+    contentPadding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(18),
+    ),
+  );
+}
 }

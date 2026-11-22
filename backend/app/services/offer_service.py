@@ -60,32 +60,55 @@ Additional terms: {offer_terms.get("additional_terms") or "None"}
     return subject, body
 
 
-def send_offer_email(recipient: str, subject: str, body: str) -> str:
-    host = _required_env("SMTP_HOST")
-    port = int(os.getenv("SMTP_PORT", "587"))
-    sender = _required_env("SMTP_EMAIL")
-    password = _required_env("SMTP_PASSWORD")
 
-    message = EmailMessage()
-    message["From"] = sender
-    message["To"] = recipient
-    message["Subject"] = subject
-    message.set_content(body)
-    safe_body = html.escape(body).replace("\n", "<br>")
-    message.add_alternative(
-        f"<html><body style='font-family:Arial,sans-serif;line-height:1.6'>"
-        f"<div style='max-width:680px;margin:auto'>{safe_body}</div></body></html>",
-        subtype="html",
+import os
+import smtplib
+from email.message import EmailMessage
+
+
+def send_offer_email(candidate_email, subject, body):
+
+    sender = os.getenv("SMTP_EMAIL", "").strip()
+
+    # Remove spaces from the Google App Password.
+    password = "".join(
+        os.getenv("SMTP_PASSWORD", "").split()
     )
 
-    with smtplib.SMTP(host, port, timeout=30) as server:
-        server.ehlo()
-        server.starttls()
-        server.ehlo()
-        server.login(sender, password)
-        server.send_message(message)
+    if not sender or not password:
+        raise ValueError(
+            "SMTP_EMAIL or SMTP_PASSWORD is missing."
+        )
 
-    return sender
+    message = EmailMessage()
+    message["Subject"] = subject
+    message["From"] = sender
+    message["To"] = candidate_email
+    message.set_content(body)
+
+    try:
+        with smtplib.SMTP(
+            "smtp.gmail.com",
+            587,
+            timeout=30
+        ) as server:
+
+            server.ehlo()
+
+            server.starttls()
+
+            server.ehlo()
+
+            server.login(sender, password)
+
+            server.send_message(message)
+
+        return sender
+
+    except Exception as error:
+        print(f"SMTP email delivery failed: {error}")
+        raise
+
 
 
 def create_offer(db, admin_uid: str, payload: dict) -> dict:
