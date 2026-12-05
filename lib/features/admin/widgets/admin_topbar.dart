@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/services/profile_image_service.dart';
+import '../../../core/widgets/profile_avatar.dart';
+
 class AdminTopbar extends StatelessWidget {
   final String title;
   final VoidCallback onLogout;
@@ -108,6 +111,9 @@ class AdminTopbar extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
             ),
             onSelected: (value) {
+              if (value == 'photo') {
+                ProfileImageService.instance.pickAndUpload(context);
+              }
               if (value == 'logout') onLogout();
             },
             itemBuilder: (context) => const [
@@ -123,6 +129,16 @@ class AdminTopbar extends StatelessWidget {
               ),
               PopupMenuDivider(),
               PopupMenuItem<String>(
+                value: 'photo',
+                child: Row(
+                  children: [
+                    Icon(Icons.photo_camera_outlined, size: 18, color: blue),
+                    SizedBox(width: 10),
+                    Text('Change profile picture'),
+                  ],
+                ),
+              ),
+              PopupMenuItem<String>(
                 value: 'logout',
                 child: Row(
                   children: [
@@ -135,10 +151,11 @@ class AdminTopbar extends StatelessWidget {
             ],
             child: const Padding(
               padding: EdgeInsets.all(8),
-              child: CircleAvatar(
+              child: ProfileAvatar(
                 radius: 17,
                 backgroundColor: Color(0xFFEEF2FF),
-                child: Icon(Icons.person, color: blue, size: 19),
+                accentColor: blue,
+                tappable: false,
               ),
             ),
           ),
@@ -171,10 +188,10 @@ class AdminTopbar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 10),
-          const CircleAvatar(
+          const ProfileAvatar(
             radius: 18,
             backgroundColor: Color(0xFFEEF2FF),
-            child: Icon(Icons.person, color: blue, size: 20),
+            accentColor: blue,
           ),
           const SizedBox(width: 10),
           if (MediaQuery.sizeOf(context).width > 500)

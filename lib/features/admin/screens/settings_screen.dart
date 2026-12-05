@@ -1,10 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/services/auth_service.dart';
+import '../../../core/services/profile_image_service.dart';
+import '../../../core/widgets/profile_avatar.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -26,8 +26,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   bool isSaving = false;
   bool isLoading = true;
-  bool isUploadingPhoto = false;
-  String? profileImageUrl;
   bool emailNotifications = true;
   bool applicationNotifications = true;
   bool weeklyReports = false;
@@ -52,7 +50,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (!mounted) return;
       setState(() {
         companyController.text = (data['companyName'] ?? '').toString();
-        profileImageUrl = (data['profileImageUrl'] ?? user.photoURL)?.toString();
         emailNotifications = data['emailNotifications'] is bool ? data['emailNotifications'] as bool : true;
         applicationNotifications = data['applicationNotifications'] is bool ? data['applicationNotifications'] as bool : true;
         weeklyReports = data['weeklyReports'] is bool ? data['weeklyReports'] as bool : false;
@@ -77,93 +74,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> _chooseProfilePicture() async {
-  final user = admin;
-
-  if (user == null) {
-    _showMessage('Please sign in again.');
-    return;
-  }
-
-  try {
-    // Select one image using File Picker 13
-    final file = await FilePicker.pickFile(
-      type: FileType.image,
-    );
-
-    // User cancelled the picker
-    if (file == null) return;
-
-    // Read image bytes
-    final bytes = await file.readAsBytes();
-
-    if (bytes.isEmpty) {
-      _showMessage('Could not read the selected image.');
-      return;
-    }
-
-    // Maximum image size: 5 MB
-    if (bytes.length > 5 * 1024 * 1024) {
-      _showMessage('Please select an image smaller than 5 MB.');
-      return;
-    }
-
-    if (!mounted) return;
-
-    setState(() => isUploadingPhoto = true);
-
-    final extension = (file.extension ?? 'jpg').toLowerCase();
-
-    final contentType = switch (extension) {
-      'png' => 'image/png',
-      'webp' => 'image/webp',
-      'gif' => 'image/gif',
-      _ => 'image/jpeg',
-    };
-
-    // Upload image to Firebase Storage
-    final ref = FirebaseStorage.instance
-        .ref()
-        .child('admin_profiles/${user.uid}/profile.$extension');
-
-    await ref.putData(
-      bytes,
-      SettableMetadata(contentType: contentType),
-    );
-
-    // Get uploaded image URL
-    final url = await ref.getDownloadURL();
-
-    // Save URL in Firestore
-    await FirebaseFirestore.instance
-        .collection('users')
-        .doc(user.uid)
-        .set({
-      'uid': user.uid,
-      'profileImageUrl': url,
-      'updatedAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
-
-    // Update Firebase Auth profile
-    await user.updatePhotoURL(url);
-
-    if (!mounted) return;
-
-    setState(() {
-      profileImageUrl = url;
-      isUploadingPhoto = false;
-    });
-
-    _showMessage('Profile picture updated successfully.');
-  } catch (e) {
-    if (!mounted) return;
-
-    setState(() => isUploadingPhoto = false);
-
-    _showMessage('Failed to upload profile picture: $e');
-  }
-}
-
   Future<void> saveProfile() async {
     final user = admin;
     if (user == null) {
@@ -182,12 +92,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     setState(() => isSaving = true);
     try {
       await user.updateDisplayName(nameController.text.trim());
+      // The profile picture is stored by the ImageKit upload (photoUrl),
+      // so it is intentionally not written here.
       await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
         'uid': user.uid,
         'name': nameController.text.trim(),
         'email': user.email,
         'companyName': companyController.text.trim(),
-        'profileImageUrl': profileImageUrl,
         'emailNotifications': emailNotifications,
         'applicationNotifications': applicationNotifications,
         'weeklyReports': weeklyReports,
@@ -317,32 +228,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     const SizedBox(height: 22),
                     _card('Administrator Profile', 'Update your name and profile picture.', Column(children: [
                       Center(child: Column(children: [
-                        Stack(alignment: Alignment.bottomRight, children: [
-                          CircleAvatar(
-                            radius: 43,
-                            backgroundColor: const Color(0xFFEEF2FF),
-                            backgroundImage: profileImageUrl == null || profileImageUrl!.isEmpty ? null : NetworkImage(profileImageUrl!),
-                            child: profileImageUrl == null || profileImageUrl!.isEmpty
-                                ? Text(name.isEmpty ? 'A' : name[0].toUpperCase(), style: const TextStyle(color: blue, fontSize: 30, fontWeight: FontWeight.w800))
-                                : null,
-                          ),
-                          Material(
-                            color: blue,
-                            shape: const CircleBorder(),
-                            child: InkWell(
-                              customBorder: const CircleBorder(),
-                              onTap: isUploadingPhoto ? null : _chooseProfilePicture,
-                              child: Padding(
-                                padding: const EdgeInsets.all(9),
-                                child: isUploadingPhoto
-                                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                                    : const Icon(Icons.camera_alt_outlined, color: Colors.white, size: 17),
-                              ),
-                            ),
-                          ),
-                        ]),
+                        // Tap the picture to upload a new one (stored on ImageKit).
+                        ProfileAvatar(
+                          radius: 43,
+                          backgroundColor: const Color(0xFFEEF2FF),
+                          accentColor: blue,
+                          initial: name.isEmpty ? 'A' : name,
+                        ),
                         const SizedBox(height: 8),
-                        Text(isUploadingPhoto ? 'Uploading picture...' : 'Change profile picture', style: const TextStyle(color: muted, fontSize: 12)),
+                        ValueListenableBuilder<bool>(
+                          valueListenable: ProfileImageService.instance.uploading,
+                          builder: (context, uploading, _) => Text(
+                            uploading ? 'Uploading picture...' : 'Change profile picture',
+                            style: const TextStyle(color: muted, fontSize: 12),
+                          ),
+                        ),
                       ])),
                       const SizedBox(height: 20),
                       _field('Full Name', nameController, Icons.person_outline),

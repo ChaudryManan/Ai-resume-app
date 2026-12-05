@@ -65,4 +65,6 @@ class ApiConfig {
 
   static Uri sendOfferEndpoint(String offerId) =>
       _resolve('/api/offers/${Uri.encodeComponent(offerId)}/approve-and-send');
+
+  static Uri get profileImageEndpoint => _resolve('/api/profile/image');
 }
