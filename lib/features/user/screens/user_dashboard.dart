@@ -1,9 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/profile_avatar.dart';
 import '../services/resume_processing_service.dart';
 import '../services/user_job_service.dart';
 
@@ -27,6 +30,11 @@ class _UserDashboardState extends State<UserDashboard> {
 
   // True while the resume is uploading / being analysed.
   bool _uploading = false;
+
+  // Profile picture: bytes of the image the candidate just picked (shown
+  // immediately), and a flag while it is being saved.
+  Uint8List? _profileImageBytes;
+  bool _savingAvatar = false;
 
   @override
   void initState() {
@@ -156,6 +164,165 @@ class _UserDashboardState extends State<UserDashboard> {
     }
   }
 
+  // ------------------------------------------------------- profile picture
+
+  // Called when the candidate taps the round profile picture.
+  Future<void> _pickProfileImage() async {
+    if (_savingAvatar) return;
+
+    try {
+      final file = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: ['jpg', 'jpeg', 'png', 'webp'],
+      );
+
+      if (file == null || !mounted) return;
+
+      final fileSize = await file.length();
+
+      if (!mounted) return;
+
+      if (fileSize == null || fileSize > 2 * 1024 * 1024) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Profile picture must not exceed 2 MB.'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+
+      final bytes = await file.readAsBytes();
+
+      if (!mounted) return;
+
+      if (bytes.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('The selected image is empty.'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+
+      // Show the new picture right away.
+      setState(() {
+        _profileImageBytes = bytes;
+        _savingAvatar = true;
+      });
+
+      await _saveProfileImage(bytes: bytes, fileName: file.name);
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Profile picture updated.')),
+      );
+    } catch (e) {
+      debugPrint('PROFILE IMAGE ERROR: $e');
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not update profile picture: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _savingAvatar = false);
+    }
+  }
+
+  // TODO: storage is not connected yet. Once you decide the stack
+  // (Supabase / Firebase Storage / ...), upload [bytes] here and save the
+  // resulting URL (e.g. in FirebaseAuth photoURL or the user's Firestore doc).
+  Future<void> _saveProfileImage({
+    required Uint8List bytes,
+    required String fileName,
+  }) async {}
+
+  ImageProvider? get _avatarImage {
+    if (_profileImageBytes != null) return MemoryImage(_profileImageBytes!);
+
+    final url = FirebaseAuth.instance.currentUser?.photoURL;
+
+    if (url != null && url.isNotEmpty) return NetworkImage(url);
+
+    return null;
+  }
+
+  // Account area for the app bar: tappable round picture + candidate name.
+  Widget _accountButton() {
+    final image = _avatarImage;
+    final wide = MediaQuery.of(context).size.width >= 600;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (wide)
+          Padding(
+            padding: const EdgeInsets.only(right: 10),
+            child: Text(
+              userName,
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                color: AppTheme.navy,
+              ),
+            ),
+          ),
+        Tooltip(
+          message: 'Change profile picture',
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: _pickProfileImage,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                CircleAvatar(
+                  radius: 18,
+                  backgroundColor: AppTheme.primary.withValues(alpha: 0.12),
+                  backgroundImage: image,
+                  child: _savingAvatar
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : (image == null
+                          ? const Icon(
+                              Icons.person,
+                              color: AppTheme.primary,
+                              size: 20,
+                            )
+                          : null),
+                ),
+                Positioned(
+                  right: -2,
+                  bottom: -2,
+                  child: Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      color: AppTheme.primary,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 1.5),
+                    ),
+                    child: const Icon(
+                      Icons.camera_alt,
+                      size: 9,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   // Apply for a job using the already-uploaded resume.
   Future<void> applyForJob(String jobId, String jobTitle) async {
     try {
@@ -257,6 +424,24 @@ class _UserDashboardState extends State<UserDashboard> {
           ],
         ),
         actions: [
+          if (MediaQuery.sizeOf(context).width >= 600)
+            Padding(
+              padding: const EdgeInsets.only(right: 10),
+              child: Text(
+                userName,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.navy,
+                ),
+              ),
+            ),
+          ProfileAvatar(
+            radius: 18,
+            backgroundColor: AppTheme.primary.withValues(alpha: 0.12),
+            accentColor: AppTheme.primary,
+            initial: FirebaseAuth.instance.currentUser?.displayName,
+          ),
+          const SizedBox(width: 6),
           IconButton(
             tooltip: 'Logout',
             onPressed: _confirmLogout,
