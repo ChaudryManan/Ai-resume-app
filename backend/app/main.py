@@ -34,32 +34,26 @@ from app.routers.profile import router as profile_router
 # 1. Environment variables
 # --------------------------------------------------
 
+import json
+
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_SECRET_KEY = os.getenv("SUPABASE_SECRET_KEY")
-
-FIREBASE_SERVICE_ACCOUNT_PATH = os.getenv(
-    "FIREBASE_SERVICE_ACCOUNT_PATH"
-)
+FIREBASE_SERVICE_ACCOUNT_JSON = os.getenv("FIREBASE_SERVICE_ACCOUNT_JSON")
+FIREBASE_SERVICE_ACCOUNT_PATH = os.getenv("FIREBASE_SERVICE_ACCOUNT_PATH")
 
 if not SUPABASE_URL or not SUPABASE_SECRET_KEY:
     raise RuntimeError("Supabase configuration is missing.")
 
-if not FIREBASE_SERVICE_ACCOUNT_PATH:
-    raise RuntimeError("Firebase service account path is missing.")
-
-if not os.path.isfile(FIREBASE_SERVICE_ACCOUNT_PATH):
-    raise RuntimeError("Firebase service account JSON was not found.")
-
-
-# --------------------------------------------------
-# 2. Initialize Firebase
-# --------------------------------------------------
+if FIREBASE_SERVICE_ACCOUNT_JSON:
+    firebase_credential = credentials.Certificate(
+        json.loads(FIREBASE_SERVICE_ACCOUNT_JSON)
+    )
+elif FIREBASE_SERVICE_ACCOUNT_PATH and os.path.isfile(FIREBASE_SERVICE_ACCOUNT_PATH):
+    firebase_credential = credentials.Certificate(FIREBASE_SERVICE_ACCOUNT_PATH)
+else:
+    raise RuntimeError("Firebase credentials not found.")
 
 if not firebase_admin._apps:
-    firebase_credential = credentials.Certificate(
-        FIREBASE_SERVICE_ACCOUNT_PATH
-    )
-
     firebase_admin.initialize_app(firebase_credential)
 
 db = firestore.client()
