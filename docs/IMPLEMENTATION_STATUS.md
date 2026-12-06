@@ -9,8 +9,8 @@ Statuses reflect source code found in this workspace. A visible UI or schema alo
 | Flutter app bootstrap and theme | COMPLETED | `lib/main.dart`, `lib/core/theme/app_theme.dart` |
 | Firebase initialization for Android/web | COMPLETED | `lib/core/firebase/firebase_options.dart`; other targets throw unsupported errors |
 | Supabase Flutter initialization | COMPLETED | `lib/main.dart`, `lib/core/supabase/supabase_config.dart`; deployed policies unverified |
-| Firebase email/password signup/login/logout/reset | COMPLETED | `lib/core/services/auth_service.dart`, `lib/features/auth/screens/` |
-| Firestore user profile creation | COMPLETED | `AuthService.signup`, `lib/features/auth/services/user_service.dart` |
+| Firebase email/password and Google sign-in, logout/reset | COMPLETED | `lib/core/services/auth_service.dart`, `lib/features/auth/screens/`; Google provider setup is required in Firebase |
+| Firestore user profile creation | COMPLETED | `AuthService.signup` and first-time Google sign-in, `lib/features/auth/services/user_service.dart` |
 | Admin account provisioning | NOT IMPLEMENTED | No in-app role-management flow; manual provisioning details need verification |
 | Client role-based dashboard routing | PARTIALLY IMPLEMENTED | `lib/core/routing/auth_wrapper.dart`; no checked-in security rules/backend role enforcement |
 | Candidate dashboard and live job listing | COMPLETED | `lib/features/user/screens/user_dashboard.dart`, `lib/features/user/services/user_job_service.dart` |
@@ -45,7 +45,6 @@ Statuses reflect source code found in this workspace. A visible UI or schema alo
 ## Existing Issues and Incomplete Integrations
 
 - **Test mismatch:** `test/widget_test.dart` expects a counter screen that is not present and pumps the app without the bootstrap in `main()`. The test should be run and replaced with relevant initialization/auth tests; its current passing status is not established.
-- **ID token is printed:** `login_screen.dart` logs the Firebase ID token.
 - **Embedding deployment required:** Upload invokes the API, but the Supabase migration must be applied and `API_BASE_URL`/Gemini configuration must be available.
 - **Profile extraction remains separate:** The upload flow creates embeddings; it does not invoke `/api/resumes/screen`.
 - **Candidate list is demo-only:** `CandidatesScreen` data/status/score changes are hard-coded/in-memory.

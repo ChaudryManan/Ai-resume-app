@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class UserService {
@@ -6,8 +5,10 @@ class UserService {
 
   // Get user information from Firestore
   Future<Map<String, dynamic>?> getUserData(String uid) async {
-    DocumentSnapshot<Map<String, dynamic>> document =
-        await _firestore.collection('users').doc(uid).get();
+    DocumentSnapshot<Map<String, dynamic>> document = await _firestore
+        .collection('users')
+        .doc(uid)
+        .get();
 
     if (document.exists) {
       return document.data();
@@ -25,5 +26,13 @@ class UserService {
     }
 
     return null;
+  }
+
+  Stream<String?> watchUserRole(String uid) {
+    return _firestore
+        .collection('users')
+        .doc(uid)
+        .snapshots()
+        .map((document) => document.data()?['role'] as String?);
   }
 }

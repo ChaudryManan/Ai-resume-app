@@ -9,6 +9,7 @@ class AuthPrimaryButton extends StatelessWidget {
 
   /// Shows a spinner and ignores taps (stops double submits).
   final bool isLoading;
+  final bool isEnabled;
 
   const AuthPrimaryButton({
     super.key,
@@ -16,6 +17,7 @@ class AuthPrimaryButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.isLoading = false,
+    this.isEnabled = true,
   });
 
   @override
@@ -40,7 +42,7 @@ class AuthPrimaryButton extends StatelessWidget {
           ],
         ),
         child: ElevatedButton(
-          onPressed: isLoading ? null : onPressed,
+          onPressed: isLoading || !isEnabled ? null : onPressed,
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.transparent,
             shadowColor: Colors.transparent,

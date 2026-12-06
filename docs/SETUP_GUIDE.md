@@ -8,7 +8,7 @@ This guide is based on the checked-in source. Console-side Firebase/Supabase con
 - Flutter SDK with Dart satisfying the `^3.11.0` constraint in `pubspec.yaml`.
 - Android Studio/Android SDK for Android builds, or a supported configured web target.
 - Python installation compatible with current FastAPI, Firebase Admin, Supabase, and Google Gen AI dependencies. The project does not pin a Python version; **Needs verification** for deployment target.
-- A Firebase project configured for Email/Password Auth and Cloud Firestore.
+- A Firebase project configured for Email/Password and Google Authentication, plus Cloud Firestore.
 - A Supabase project and a Storage bucket named `resumes`.
 - Access to the Supabase SQL Editor to apply the pgvector schema migration.
 - A Gemini API key and a model available to that API.
@@ -85,16 +85,18 @@ That example is for an Android emulator reaching a host-machine backend. For Flu
 
 ## Functional Setup Checklist
 
-1. Enable Firebase Email/Password sign-in.
-2. Create/configure Firestore and verify least-privilege rules; no rules file is included.
-3. Create the Supabase `resumes` bucket and verify private access and UID-scoped policies; bucket privacy cannot be inferred from the client code.
-4. Verify Supabase accepts the Firebase JWT flow expected by `supabase_flutter`; the helper script that sets claims is privileged and should not be run without review.
-5. Provision an admin account by a secure process that sets the Firestore user role. No admin provisioning UI exists.
-6. Configure backend environment variables and confirm Firebase Admin can access Firestore.
-7. Apply the Supabase pgvector migration and confirm the backend service role can execute its replacement RPC.
-8. Configure `GEMINI_API_KEY`, optional `GEMINI_EMBEDDING_MODEL`, `API_BASE_URL`, and `FRONTEND_ORIGINS` for the chosen platform.
-9. Upload a text-based PDF through Flutter and confirm `resumes/{uid}.embeddingStatus` becomes `completed` and a matching number of rows appears in `resume_embeddings`. OCR is not implemented.
-10. `/api/resumes/screen` remains a separate profile extraction route; Flutter does not call it.
+1. Enable Firebase Email/Password and Google sign-in providers.
+2. For Android, add the app's SHA-1 signing fingerprint(s) to Firebase, then download an updated `google-services.json` that includes a web OAuth client entry. Repeat for debug and release signing keys as applicable.
+3. For web, add each deployed hostname to Firebase Authentication's authorized domains.
+4. Create/configure Firestore and verify least-privilege rules; no rules file is included.
+5. Create the Supabase `resumes` bucket and verify private access and UID-scoped policies; bucket privacy cannot be inferred from the client code.
+6. Verify Supabase accepts the Firebase JWT flow expected by `supabase_flutter`; the helper script that sets claims is privileged and should not be run without review.
+7. Provision an admin account by a secure process that sets the Firestore user role. No admin provisioning UI exists.
+8. Configure backend environment variables and confirm Firebase Admin can access Firestore.
+9. Apply the Supabase pgvector migration and confirm the backend service role can execute its replacement RPC.
+10. Configure `GEMINI_API_KEY`, optional `GEMINI_EMBEDDING_MODEL`, `API_BASE_URL`, and `FRONTEND_ORIGINS` for the chosen platform.
+11. Upload a text-based PDF through Flutter and confirm `resumes/{uid}.embeddingStatus` becomes `completed` and a matching number of rows appears in `resume_embeddings`. OCR is not implemented.
+12. `/api/resumes/screen` remains a separate profile extraction route; Flutter does not call it.
 
 ## Tests and Checks
 

@@ -12,7 +12,7 @@ Recruiting teams need a place to publish openings and collect candidate applicat
 
 ## Objectives
 
-- Provide email/password registration and login using Firebase Authentication.
+- Provide email/password registration and Google or email/password login using Firebase Authentication.
 - Route signed-in accounts to candidate or administrator UI according to a Firestore role field.
 - Let admins create and manage job postings in Cloud Firestore.
 - Let candidates upload a PDF resume to Supabase Storage and submit an application to a job.
@@ -30,7 +30,7 @@ The current candidate-review screen contains local demo records rather than Fire
 
 | Capability | Current implementation |
 |---|---|
-| Email/password sign-up and login | Implemented with Firebase Authentication |
+| Email/password and Google sign-in | Implemented with Firebase Authentication; Google provider setup is required in Firebase |
 | Role-based dashboard routing | Implemented in the client using `users/{uid}.role`; this is not server-side authorization |
 | Job creation and management | Implemented against Firestore |
 | Candidate resume upload/replacement | Implemented against Supabase Storage with Firestore metadata |

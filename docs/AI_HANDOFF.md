@@ -131,11 +131,10 @@ Firestore rules and Supabase bucket policies are absent from this workspace; dep
 
 ## 8. Authentication and Authorization
 
-Firebase email/password auth is implemented. Sign-up writes role `"user"`. `AuthWrapper` routes based on a Firestore role. There is no admin provisioning UI, and role routing is not authorization. FastAPI verifies identity but does not verify an admin role. Do not add privileged workflows without checking/enforcing deployed rules and server-side authorization.
+Firebase email/password and Google sign-in are implemented. Google sign-in creates a default `"user"` profile only when one does not already exist. `AuthWrapper` routes based on a Firestore role. There is no admin provisioning UI, and role routing is not authorization. FastAPI verifies identity but does not verify an admin role. Do not add privileged workflows without checking/enforcing deployed rules and server-side authorization.
 
 Important sensitive items:
 
-- `login_screen.dart` currently prints a Firebase ID token.
 - `backend/.env` exists locally; its contents must stay private.
 - `backend/.gitignore` ignores `backend/.env`; verify it remains untracked. The root `.gitignore` has no general `.env` rule for other locations.
 - `set_supabase_claims.py` uses a machine-specific credential file path and updates claims for all enumerated users.
@@ -164,7 +163,7 @@ No matching calculation, score weighting, ranking, candidate selection AI, perso
 
 ## 11. Completed and Incomplete Features
 
-**Working implementation paths:** Firebase email/password auth, client role routing, user Firestore profile, admin job CRUD, candidate job listing/search, resume upload/replacement, application record creation, and resume embedding call/storage code (pending migration/API setup).
+**Working implementation paths:** Firebase email/password and Google auth, client role routing, user Firestore profile, admin job CRUD, candidate job listing/search, resume upload/replacement, application record creation, and resume embedding call/storage code (pending migration/API setup).
 
 **Partial or demo-only:** Firestore-role routing without checked-in rules; candidate dashboard status display; profile extraction not connected to Flutter; embedding runtime setup pending; admin dashboard metrics; admin candidate list; analytics; company/notification settings.
 
@@ -174,7 +173,6 @@ Use [IMPLEMENTATION_STATUS.md](./IMPLEMENTATION_STATUS.md) for status/evidence p
 
 ## 12. Known Issues and Current Development State
 
-- Login logs the Firebase ID token.
 - A starter counter widget test does not match the app and pumps the app without the main Firebase/Supabase bootstrap; its runtime outcome has not been verified.
 - Profile-screening endpoint is not called by Flutter; the separate embedding endpoint is called after upload.
 - Static candidate/analytics data can be mistaken for real data if not labeled.

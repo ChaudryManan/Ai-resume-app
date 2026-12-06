@@ -2,10 +2,12 @@
 
 ## Firebase Authentication
 
-- The Flutter app uses Firebase email/password sign-up, sign-in, sign-out, auth-state changes, and password reset through `AuthService`.
+- The Flutter app uses Firebase email/password and Google sign-in, sign-out, auth-state changes, and password reset through `AuthService`.
+- Google sign-in uses Firebase's popup flow on web and the official `google_sign_in` plugin on native platforms. A first-time Google account receives a Firestore `users/{uid}` profile with role `"user"`; existing profiles and roles are preserved.
 - Signup creates a Firebase Auth user, updates `displayName`, then writes `users/{uid}` in Firestore.
-- Login obtains the current Firebase ID token. **Current code prints this token via `debugPrint`; remove this logging before release and treat any exposed token as sensitive.**
+- Firebase ID tokens are not printed by the login screen.
 - Firebase configuration files are present for Android and web. Do not copy their API key/config values into documentation or public examples.
+- Google sign-in must be enabled as a Firebase Authentication provider. Android also requires the app's signing SHA-1 to be registered and a `google-services.json` containing a web OAuth client. Web sign-in requires the deployed domain to be an authorized Firebase Authentication domain.
 - `DefaultFirebaseOptions` explicitly rejects iOS, macOS, Windows, and Linux until reconfigured.
 
 ## Roles and Authorization
@@ -45,7 +47,7 @@ Backend configuration names read by source:
 
 ## Observed Risks and Recommendations
 
-1. **ID token debug logging:** `lib/features/auth/screens/login_screen.dart` prints the bearer token. Remove it; never log auth tokens.
+1. **Google sign-in setup:** Provider enablement, Android signing fingerprints, web authorized domains, and downloaded Firebase configuration must be verified in the Firebase console for each deployment.
 2. **Missing checked-in rules:** No Firestore rules or Supabase Storage policy definitions are present. Verify deployed policies and add least-privilege rules before production.
 3. **Client-side admin routing:** The role is read on the client and no Firestore rules are available to verify that admin writes are restricted. Enforce roles in rules and backend checks as appropriate.
 4. **Broad backend exception handling:** `/api/resumes/screen` turns in-route HTTP errors into generic HTTP 500s and prints detailed exception information. Preserve safe error semantics and avoid leaking provider responses in logs.
