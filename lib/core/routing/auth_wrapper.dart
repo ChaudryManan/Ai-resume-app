@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -15,13 +14,10 @@ class AuthWrapper extends StatelessWidget {
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
-
         // Check whether Firebase is loading
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
-            body: Center(
-              child: CircularProgressIndicator(),
-            ),
+            body: Center(child: CircularProgressIndicator()),
           );
         }
 
@@ -33,24 +29,18 @@ class AuthWrapper extends StatelessWidget {
         // If user is logged in, check their role
         final user = snapshot.data!;
 
-        return FutureBuilder<String?>(
-          future: UserService().getUserRole(user.uid),
+        return StreamBuilder<String?>(
+          stream: UserService().watchUserRole(user.uid),
           builder: (context, roleSnapshot) {
-
-            if (roleSnapshot.connectionState ==
-                ConnectionState.waiting) {
+            if (roleSnapshot.connectionState == ConnectionState.waiting) {
               return const Scaffold(
-                body: Center(
-                  child: CircularProgressIndicator(),
-                ),
+                body: Center(child: CircularProgressIndicator()),
               );
             }
 
             if (roleSnapshot.hasError) {
               return const Scaffold(
-                body: Center(
-                  child: Text('Unable to load your account.'),
-                ),
+                body: Center(child: Text('Unable to load your account.')),
               );
             }
 

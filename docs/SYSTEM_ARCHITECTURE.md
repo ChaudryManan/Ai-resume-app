@@ -41,8 +41,8 @@ The backend vector persistence is implemented through a Supabase Postgres RPC. T
 ## Flutter Frontend
 
 - `lib/main.dart` initializes `Firebase.initializeApp` using `DefaultFirebaseOptions`, initializes Supabase using `SupabaseConfig`, then renders `ResumeScreenerApp`.
-- `lib/core/routing/auth_wrapper.dart` listens to Firebase auth state and loads `users/{uid}.role` through `UserService`.
-- `lib/core/services/auth_service.dart` wraps email/password sign-up, login, logout, current user, auth changes, and password reset.
+- `lib/core/routing/auth_wrapper.dart` listens to Firebase auth state and the live `users/{uid}.role` document through `UserService`.
+- `lib/core/services/auth_service.dart` wraps email/password sign-up/login, Google sign-in, logout, current user, auth changes, and password reset.
 - Feature screens are grouped under `lib/features/auth`, `lib/features/user`, and `lib/features/admin`.
 - Feature services make direct SDK calls; resume processing uses a small HTTP service for the FastAPI call.
 - UI updates use `StreamBuilder` for Firestore streams and ordinary widget state for local view state.

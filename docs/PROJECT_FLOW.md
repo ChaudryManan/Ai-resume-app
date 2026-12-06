@@ -11,16 +11,15 @@ Status labels describe the current source, not a product roadmap:
 1. `lib/features/auth/screens/signup_screen.dart` validates a form and calls `AuthService.signup`.
 2. `lib/core/services/auth_service.dart` creates an email/password Firebase account, updates its Firebase display name, then writes `users/{uid}` with `uid`, `name`, `email`, `role: "user"`, and `createdAt`.
 3. If Firestore profile creation fails, it attempts to delete the newly created Auth user; rollback errors are swallowed, then the original error is rethrown.
-4. `login_screen.dart` calls `AuthService.login`; Firebase auth-state changes trigger `AuthWrapper`.
-5. Password reset is supported by `AuthService.resetPassword`, surfaced in admin settings.
-
-The login screen currently prints a Firebase ID token to debug output. Remove this before production use.
+4. `login_screen.dart` supports email/password login and Google sign-in (Firebase popup on web, `google_sign_in` on native platforms).
+5. First-time Google accounts receive a default `users/{uid}` profile with role `"user"`; existing profile roles are preserved.
+6. Firebase auth-state changes trigger `AuthWrapper`, and password reset is supported by `AuthService.resetPassword`.
 
 ## 2. Role-Based Authentication — Partially Implemented
 
 1. `AuthWrapper` listens to `FirebaseAuth.instance.authStateChanges()`.
 2. Signed-out users see `LoginScreen`.
-3. Signed-in users are looked up via `UserService.getUserRole`, which reads `users/{uid}.role`.
+3. Signed-in users are observed via `UserService.watchUserRole`, which listens to `users/{uid}.role`.
 4. `admin` routes to `AdminDashboard`; `user` routes to `UserDashboard`; missing/unrecognized role shows an error.
 
 This is client-side routing, not authorization enforcement. No Firestore security rules were found, and backend endpoints do not check the Firestore role. No admin signup/provisioning UI exists; an admin role must be provisioned outside the app. Actual deployed access controls need verification.

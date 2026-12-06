@@ -1,19 +1,16 @@
-
+import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  static Future<void>? _googleSignInInitialization;
 
   // SIGN UP
-  Future<User?> signup(
-    String name,
-    String email,
-    String password,
-  ) async {
-    UserCredential credential =
-        await _auth.createUserWithEmailAndPassword(
+  Future<User?> signup(String name, String email, String password) async {
+    UserCredential credential = await _auth.createUserWithEmailAndPassword(
       email: email.trim(),
       password: password,
     );
@@ -48,13 +45,69 @@ class AuthService {
 
   // LOGIN
   Future<User?> login(String email, String password) async {
-    UserCredential credential =
-        await _auth.signInWithEmailAndPassword(
+    UserCredential credential = await _auth.signInWithEmailAndPassword(
       email: email.trim(),
       password: password,
     );
 
     return credential.user;
+  }
+
+  Future<User?> signInWithGoogle() async {
+    late final UserCredential credential;
+
+    if (kIsWeb) {
+      credential = await _auth.signInWithPopup(GoogleAuthProvider());
+    } else {
+      try {
+        final initialization = _googleSignInInitialization ??= GoogleSignIn
+            .instance
+            .initialize();
+        await initialization;
+
+        final googleUser = await GoogleSignIn.instance.authenticate();
+        final idToken = googleUser.authentication.idToken;
+        if (idToken == null) {
+          throw FirebaseAuthException(
+            code: 'missing-google-id-token',
+            message: 'Google did not provide an ID token.',
+          );
+        }
+
+        credential = await _auth.signInWithCredential(
+          GoogleAuthProvider.credential(idToken: idToken),
+        );
+      } on GoogleSignInException catch (error) {
+        if (error.code == GoogleSignInExceptionCode.canceled) {
+          return null;
+        }
+        rethrow;
+      }
+    }
+
+    final user = credential.user;
+    if (user != null) {
+      await _ensureUserProfile(user);
+    }
+
+    return user;
+  }
+
+  Future<void> _ensureUserProfile(User user) async {
+    final userDocument = _firestore.collection('users').doc(user.uid);
+
+    await _firestore.runTransaction((transaction) async {
+      final snapshot = await transaction.get(userDocument);
+      if (!snapshot.exists) {
+        transaction.set(userDocument, {
+          'uid': user.uid,
+          'name': user.displayName ?? '',
+          'email': user.email ?? '',
+          'role': 'user',
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+      }
+    });
   }
 
   // LOGOUT
@@ -74,8 +127,6 @@ class AuthService {
 
   // RESET PASSWORD
   Future<void> resetPassword(String email) async {
-    await _auth.sendPasswordResetEmail(
-      email: email.trim(),
-    );
+    await _auth.sendPasswordResetEmail(email: email.trim());
   }
 }
