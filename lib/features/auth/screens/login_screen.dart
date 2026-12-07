@@ -351,7 +351,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 12),
                       child: Text(
-                        'NEW TO RESUMEIQ?',
+                        'NEW TO TALENTSCAN AI?',
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,

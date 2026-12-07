@@ -4,7 +4,7 @@
 
 This repository contains a Flutter recruitment app, Firebase Authentication/Firestore integration, Supabase resume storage and pgvector persistence, and a separate FastAPI backend for Gemini resume processing. The implemented product supports candidate registration, active-job browsing, resume upload, upload-triggered resume embeddings, application submission, and admin job CRUD. Profile screening is available through the backend but is not part of the upload flow; matching, ranking, offer generation, approval, and delivery are not implemented.
 
-The Flutter UI calls itself *HireFlow* in candidate screens and *Resume Screener* in app metadata. The user-provided project name is **AI-Powered Resume Screener and Recruitment Management System**.
+The Flutter app's user-facing name is **TalentScan AI**. The project is an AI-powered resume screener and recruitment management system.
 
 ## 2. How the System Works
 

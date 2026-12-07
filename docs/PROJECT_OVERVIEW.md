@@ -2,7 +2,7 @@
 
 ## Introduction
 
-The **AI-Powered Resume Screener and Recruitment Management System** (the Flutter UI uses the names *HireFlow* and *Resume Screener*) is a Flutter application with Firebase-backed accounts, job postings, applications, and resume metadata. Resume files are uploaded to Supabase Storage. A separate FastAPI backend can extract text from a candidate's PDF and request structured profile extraction from Gemini.
+**TalentScan AI** is a Flutter application with Firebase-backed accounts, job postings, applications, and resume metadata. Resume files are uploaded to Supabase Storage. A separate FastAPI backend can extract text from a candidate's PDF and request structured profile extraction from Gemini.
 
 The source code verifies those building blocks, but not every capability in the product description is connected end to end. In particular, the Flutter client does not call the screening endpoint, and matching, candidate ranking, and job-offer generation are not implemented.
 

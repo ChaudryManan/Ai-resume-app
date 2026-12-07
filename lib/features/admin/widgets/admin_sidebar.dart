@@ -118,7 +118,7 @@ class AdminSidebar extends StatelessWidget {
                 ),
                 SizedBox(width: 10),
                 Text(
-                  'HireFlow',
+                  'TalentScan AI',
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 22,

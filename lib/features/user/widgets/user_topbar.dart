@@ -83,7 +83,7 @@ class UserTopbar extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'HIREFLOW',
+                  'TALENTSCAN AI',
                   style: TextStyle(
                     fontSize: 9.5,
                     letterSpacing: 1.2,
@@ -120,7 +120,7 @@ class UserTopbar extends StatelessWidget {
           _brandTile(),
           const SizedBox(width: 12),
           const Text(
-            'HireFlow',
+            'TalentScan AI',
             style: TextStyle(
               fontSize: 19,
               fontWeight: FontWeight.w800,

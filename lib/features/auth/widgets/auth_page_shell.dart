@@ -165,7 +165,7 @@ class AuthBrand extends StatelessWidget {
         ),
         SizedBox(height: tight ? 10 : 14),
         const Text(
-          'ResumeIQ',
+          'TalentScan AI',
           style: TextStyle(
             color: AppTheme.ink,
             fontSize: 23,

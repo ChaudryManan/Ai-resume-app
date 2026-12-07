@@ -17,7 +17,7 @@ FastAPI's generated docs are normally available at `/docs`, `/redoc`, and `/open
 
   ```json
   {
-    "message": "Welcome to HireFlow AI Backend",
+    "message": "Welcome to TalentScan AI Backend",
     "status": "running"
   }
   ```

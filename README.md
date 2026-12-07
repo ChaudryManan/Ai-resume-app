@@ -1,4 +1,4 @@
-# AI-Powered Resume Screener and Recruitment Management System
+# TalentScan AI - AI-Powered Resume Screening and Recruitment Management
 
 A Flutter recruitment app backed by Firebase Authentication and Cloud Firestore, with Supabase Storage for resume PDFs and a Python/FastAPI service for Gemini-based resume profile extraction.
 

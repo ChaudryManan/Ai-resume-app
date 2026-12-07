@@ -1,6 +1,6 @@
 {
-    "name": "resume_screener",
-    "short_name": "resume_screener",
+    "name": "TalentScan AI",
+    "short_name": "TalentScan AI",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

@@ -32,16 +32,16 @@ Future<void> main() async {
     },
   );
 
-  runApp(const ResumeScreenerApp());
+  runApp(const TalentScanAIApp());
 }
 
-class ResumeScreenerApp extends StatelessWidget {
-  const ResumeScreenerApp({super.key});
+class TalentScanAIApp extends StatelessWidget {
+  const TalentScanAIApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Resume Screener',
+      title: 'TalentScan AI',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       home: const AuthWrapper(),

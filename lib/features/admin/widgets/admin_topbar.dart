@@ -74,7 +74,7 @@ class AdminTopbar extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'HIREFLOW ADMIN',
+                  'TALENTSCAN AI ADMIN',
                   style: TextStyle(
                     fontSize: 9.5,
                     letterSpacing: 1.2,

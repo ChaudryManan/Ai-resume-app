@@ -415,7 +415,7 @@ class _UserDashboardState extends State<UserDashboard> {
             ),
             const SizedBox(width: 10),
             const Text(
-              'HireFlow',
+              'TalentScan AI',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: AppTheme.navy,

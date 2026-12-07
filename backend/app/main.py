@@ -74,7 +74,7 @@ supabase: Client = create_client(
 # --------------------------------------------------
 
 app = FastAPI(
-    title="HireFlow AI Resume Screening API",
+    title="TalentScan AI Resume Screening API",
     description="Backend for AI-powered resume screening and job matching.",
     version="1.0.0"
 )
@@ -145,7 +145,7 @@ def get_current_user(
 @app.get("/")
 def home():
     return {
-        "message": "Welcome to HireFlow AI Backend",
+        "message": "Welcome to TalentScan AI Backend",
         "status": "running"
     }
 
